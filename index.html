@@ -20,49 +20,31 @@ function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c
 addEventListener('resize',resize);resize();
 const rand=(a,b)=>a+Math.random()*(b-a);
 const stars=Array.from({length:150},()=>({x:Math.random(),y:Math.random(),r:rand(.35,1.5),p:rand(0,8)}));
-function glowDot(x,y,r,color,blur=8,alpha=1){ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=blur;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
+function glowDot(x,y,r,color,blur=8,alpha=1){let s=Math.max(1.8,Math.round(r*2.2));ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=Math.min(blur,7);ctx.fillRect(Math.round(x-s/2),Math.round(y-s/2),s,s);ctx.globalAlpha=1}
 function curveDots(x1,y1,cx,cy,x2,y2,count,color,size,phase=0){for(let i=0;i<=count;i++){let q=i/count,u=1-q,x=u*u*x1+2*u*q*cx+q*q*x2,y=u*u*y1+2*u*q*cy+q*q*y2;glowDot(x,y,size,color,8,.55+.4*Math.sin(t*2+i*.7+phase))}}
 function leaf(x,y,angle,len){ctx.save();ctx.translate(x,y);ctx.rotate(angle);for(let i=0;i<180;i++){let q=Math.random(),side=rand(-1,1),w=Math.sin(Math.PI*q)*len*.17;let px=q*len,py=side*w;glowDot(px,py,rand(.55,1.25),i%4?'#67eaa0':'#c0ffca',7,.72)}curveDots(0,0,len*.48,-len*.08,len,0,28,'#c6ffd2',.8);ctx.restore()}
 function stem(x,y,top,lean){curveDots(x,y,x+lean*.35,(y+top)*.5,x+lean,top,100,'#63e995',1.05);leaf(x+lean*.13,y-(y-top)*.30,-.58,65);leaf(x+lean*.25,y-(y-top)*.58,2.8,58)}
 function petalPoints(cx,cy,angle,len,width,open,phase){
- const ca=Math.cos(angle),sa=Math.sin(angle),pts=[];
- // Point cloud forms a long cupped petal, with a fine luminous outline.
- for(let i=0;i<470;i++){
-  let u=rand(.025,.99),v=rand(-1,1);
-  let spread=width*Math.pow(Math.sin(Math.PI*u),.72)*(0.72+.38*u);
+ const ca=Math.cos(angle),sa=Math.sin(angle);
+ // Sabit ızgara: kare LED pikselleri her karede yerinde kalır.
+ for(let i=0;i<462;i++){
+  let col=i%22,row=Math.floor(i/22);
+  let u=.035+col/23*.93;
+  let v=-1+row/20*2;
+  let spread=width*Math.pow(Math.sin(Math.PI*u),.72)*(.72+.38*u);
   let across=v*spread;
   let along=-len*u*open;
   let curl=Math.sin(u*Math.PI)*width*.20*(1-v*v);
   let lx=across,ly=along+curl;
   let x=cx+lx*ca-ly*sa,y=cy+lx*sa+ly*ca;
   let edge=Math.abs(v),bright=.5+.5*Math.sin(u*19+phase);
-  let col=edge>.78?'#ffeaff':(u>.72?'#ffb8f2':(bright>.65?'#f05de5':'#bd42d7'));
-  let z=rand(.55,1.5)+(edge>.88?.35:0);
-  pts.push({x,y,z,col,a:rand(.38,.96),blur:rand(3,12)});
+  let colr=edge>.78?'#ffeaff':(u>.72?'#ffb8f2':(bright>.65?'#f05de5':'#bd42d7'));
+  let pixel=edge>.86?2.1:2.8;
+  glowDot(x,y,pixel,colr,6,.72+.22*Math.sin(t*2+i*.07));
  }
- // dotted midrib
- for(let i=0;i<42;i++){let u=i/42,x=cx-Math.sin(angle)*(-len*u*open),y=cy+Math.cos(angle)*(-len*u*open);pts.push({x,y,z:1.3,col:'#fff0ff',a:.8,blur:9})}
- for(const p of pts)glowDot(p.x,p.y,p.z,p.col,p.blur,p.a);
-}
-function lily(x,y,size,delay,turn){
- let open=Math.max(0,Math.min(1,(t-delay)/2.4));open=open*open*(3-2*open);
- let sway=Math.sin(t*.75+turn)*.045;
- for(let i=0;i<6;i++){let a=-Math.PI/2+i*Math.PI/3+turn*.12+sway;petalPoints(x,y,a,size*(.94+(i%2)*.12),size*.34,open,t+i)}
- // bright center, pollen and curved filaments
- for(let i=0;i<85;i++){let a=rand(0,Math.PI*2),r=rand(0,size*.14);glowDot(x+Math.cos(a)*r,y+Math.sin(a)*r,rand(.6,1.9),i%3?'#fff0fb':'#fff4bd',12,.9)}
- for(let i=0;i<5;i++){let a=i*1.256+t*.07,ex=x+Math.cos(a)*size*.27,ey=y+Math.sin(a)*size*.19;curveDots(x,y,ex+Math.cos(a)*8,ey-8,ex,ey,13,'#ffe9b0',1.05,i);glowDot(ex,ey,2.4,'#fff3b5',15)}
-}
-function draw(ms){t=ms/1000;ctx.clearRect(0,0,W,H);
- let bg=ctx.createRadialGradient(W*.5,H*.48,0,W*.5,H*.48,Math.max(W,H)*.78);bg.addColorStop(0,'#13091a');bg.addColorStop(.55,'#08040d');bg.addColorStop(1,'#010106');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
- for(const s of stars){let a=.18+.65*(.5+.5*Math.sin(t*1.5+s.p));glowDot(s.x*W,s.y*H,s.r,'#f6d9ff',7,a)}
- const scale=Math.min(W/390,H/780,1.15);ctx.save();ctx.translate(W/2,0);ctx.scale(scale,scale);ctx.translate(-W/2,0);
- const base=H*.83,flowers=[{x:W/2-91,top:H*.40,lean:-25,size:Math.min(67,W*.17)/scale},{x:W/2,top:H*.27,lean:0,size:Math.min(82,W*.205)/scale},{x:W/2+91,top:H*.43,lean:26,size:Math.min(66,W*.17)/scale}];
- flowers.forEach((f,i)=>stem(W/2+(i-1)*12,base,f.top+f.size*.55,f.lean));
- flowers.forEach((f,i)=>lily(f.x+f.lean,f.top,f.size,i*.62,i-1));
- // floating firefly particles
- for(let i=0;i<34;i++){let x=(i*79+t*9)%W,y=(i*137+Math.sin(t+i)*24)%H;glowDot(x,y,rand(.5,1.2),'#ff9dea',12,.35)}
- ctx.restore();requestAnimationFrame(draw)}
-canvas.addEventListener('pointerdown',()=>{burst=1;for(let i=0;i<45;i++)glowDot(rand(0,W),rand(0,H),rand(1,2),'#ffd5fa',18,.9)});
-requestAnimationFrame(draw);
-</script>
-</body></html>
+ // Taç yaprağın ortasındaki parlak kare piksel çizgisi
+ for(let i=0;i<38;i++){
+  let u=i/38,x=cx-Math.sin(angle)*(-len*u*open),y=cy+Math.cos(angle)*(-len*u*open);
+  glowDot(x,y,1.55,'#fff0ff',7,.9);
+ }
+}>
