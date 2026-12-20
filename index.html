@@ -20,9 +20,9 @@ function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c
 addEventListener('resize',resize);resize();
 const rand=(a,b)=>a+Math.random()*(b-a);
 const stars=Array.from({length:150},()=>({x:Math.random(),y:Math.random(),r:rand(.35,1.5),p:rand(0,8)}));
-function glowDot(x,y,r,color,blur=8,alpha=1){let s=Math.max(1.8,Math.round(r*2.2));ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=Math.min(blur,7);ctx.fillRect(Math.round(x-s/2),Math.round(y-s/2),s,s);ctx.globalAlpha=1}
+function glowDot(x,y,r,color,blur=8,alpha=1){let s=Math.max(1.8,Math.round(r*2.2));ctx.globalAlpha=alpha;ctx.fillStyle=color;if(blur>10){ctx.shadowColor=color;ctx.shadowBlur=4}else{ctx.shadowBlur=0}ctx.fillRect(Math.round(x-s/2),Math.round(y-s/2),s,s);ctx.globalAlpha=1}
 function curveDots(x1,y1,cx,cy,x2,y2,count,color,size,phase=0){for(let i=0;i<=count;i++){let q=i/count,u=1-q,x=u*u*x1+2*u*q*cx+q*q*x2,y=u*u*y1+2*u*q*cy+q*q*y2;glowDot(x,y,size,color,8,.55+.4*Math.sin(t*2+i*.7+phase))}}
-function leaf(x,y,angle,len){ctx.save();ctx.translate(x,y);ctx.rotate(angle);for(let i=0;i<180;i++){let q=Math.random(),side=rand(-1,1),w=Math.sin(Math.PI*q)*len*.17;let px=q*len,py=side*w;glowDot(px,py,rand(.55,1.25),i%4?'#67eaa0':'#c0ffca',7,.72)}curveDots(0,0,len*.48,-len*.08,len,0,28,'#c6ffd2',.8);ctx.restore()}
+function leaf(x,y,angle,len){ctx.save();ctx.translate(x,y);ctx.rotate(angle);for(let i=0;i<180;i++){let q=(i*.61803398875)%1,side=Math.sin(i*12.9898),w=Math.sin(Math.PI*q)*len*.17;let px=q*len,py=side*w;glowDot(px,py,i%3?1:1.35,i%4?'#67eaa0':'#c0ffca',7,.72)}curveDots(0,0,len*.48,-len*.08,len,0,28,'#c6ffd2',.8);ctx.restore()}
 function stem(x,y,top,lean){curveDots(x,y,x+lean*.35,(y+top)*.5,x+lean,top,100,'#63e995',1.05);leaf(x+lean*.13,y-(y-top)*.30,-.58,65);leaf(x+lean*.25,y-(y-top)*.58,2.8,58)}
 function petalPoints(cx,cy,angle,len,width,open,phase){
  const ca=Math.cos(angle),sa=Math.sin(angle);
