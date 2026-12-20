@@ -11,15 +11,21 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05020b}
 body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 43%,#21102c 0%,#0b0612 48%,#020106 100%);font-family:Georgia,serif}
 .scene{position:relative;width:100vw;height:100dvh;overflow:hidden}
 .stars{position:absolute;inset:0;background-image:radial-gradient(#ffe6ff 1px,transparent 1.8px),radial-gradient(#d98aff 1px,transparent 2px);background-size:67px 83px,113px 127px;background-position:5px 10px,38px 51px;opacity:.48;animation:twinkle 4s ease-in-out infinite alternate}
-.garden{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;gap:clamp(0px,3vw,28px);padding-bottom:8vh}
-.flower{position:relative;width:clamp(100px,27vw,190px);height:clamp(250px,53vh,440px);flex:none}
-.flower:nth-child(1){transform:translateY(7vh) scale(.83);--tilt:-12deg}
-.flower:nth-child(2){transform:translateY(-1vh);--tilt:0deg}
-.flower:nth-child(3){transform:translateY(9vh) scale(.8);--tilt:12deg}
+.garden{position:absolute;left:50%;bottom:8vh;transform:translateX(-50%);width:min(100vw,560px);height:78vh}
+.flower{position:absolute;width:clamp(76px,20vw,132px);height:66vh;bottom:0}
+.flower:nth-child(1){left:4%;--headY:17%;--tilt:-24deg;transform:scale(.82)}
+.flower:nth-child(2){left:25%;--headY:10%;--tilt:-9deg;transform:scale(.94)}
+.flower:nth-child(3){right:24%;--headY:12%;--tilt:12deg;transform:scale(.9)}
+.flower:nth-child(4){right:3%;--headY:21%;--tilt:24deg;transform:scale(.82)}
+.flower:nth-child(5){left:14%;--headY:30%;--tilt:-15deg;transform:scale(.82)}
+.flower:nth-child(6){left:40%;--headY:25%;--tilt:2deg;transform:scale(1.03)}
+.flower:nth-child(7){right:12%;--headY:32%;--tilt:17deg;transform:scale(.8)}
+.flower .stem{height:65%;left:50%;transform:rotate(var(--tilt));}
+.flower .bloom{top:var(--headY);}
 .stem{position:absolute;left:50%;bottom:0;width:5px;height:48%;border-radius:8px;background:linear-gradient(90deg,#176b48,#9dffc1,#176b48);box-shadow:0 0 12px #5aff9a;transform-origin:bottom;animation:sway 5s ease-in-out infinite alternate}
 .leaf{position:absolute;bottom:23%;left:50%;width:48px;height:19px;background:linear-gradient(90deg,#176b48,#9dffc1,#176b48);border-radius:100% 0 100% 0;box-shadow:0 0 12px #4bff9b;transform:rotate(-28deg);transform-origin:left center}
 .leaf.two{bottom:37%;transform:rotate(205deg) scale(.85)}
-.bloom{position:absolute;left:50%;top:29%;width:100%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(var(--tilt));transform-origin:center;animation:breathe 5s ease-in-out infinite}
+.bloom{position:absolute;left:50%;top:var(--headY,20%);width:100%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(var(--tilt));transform-origin:center;animation:breathe 5s ease-in-out infinite}
 .petal{position:absolute;left:50%;top:50%;width:34%;height:62%;transform-origin:50% 90%;border-radius:52% 52% 18% 18%;background:linear-gradient(90deg,#7b1b9c,#e34be8 45%,#fff0ff 52%,#e34be8 62%,#7b1b9c);box-shadow:0 0 9px #e94aff,0 0 22px #b52aff;clip-path:polygon(50% 0,72% 18%,100% 58%,86% 100%,14% 100%,0 58%,28% 18%);opacity:.92;animation:open 2.8s cubic-bezier(.2,.75,.25,1) both}
 .petal:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 5px,#ffd9ff88 5px 7px),repeating-linear-gradient(90deg,transparent 0 5px,#ffd9ff66 5px 7px);mix-blend-mode:screen;opacity:.8}
 .petal:nth-child(1){--a:0deg;transform:translate(-50%,-90%) rotate(0deg)}
@@ -29,6 +35,15 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
 .petal:nth-child(5){transform:translate(-50%,-90%) rotate(240deg);animation-delay:.32s}
 .petal:nth-child(6){transform:translate(-50%,-90%) rotate(300deg);animation-delay:.4s}
 .core{position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1;border-radius:50%;background:#fff3bb;box-shadow:0 0 8px #fff,0 0 20px #ffca68,0 0 35px #ff8adf;transform:translate(-50%,-50%);z-index:3}
+.special-head{position:absolute;left:50%;top:var(--headY);width:76%;aspect-ratio:1;transform:translate(-50%,-50%);animation:breathe 5s ease-in-out infinite}
+.tulip-head{width:64%;height:54%;top:var(--headY);border-radius:48% 48% 20% 20%;background:linear-gradient(90deg,#8c174d,#ff477d 35%,#ffd1df 52%,#ff477d 70%,#8c174d);clip-path:polygon(0 30%,17% 12%,29% 29%,50% 0,70% 29%,84% 12%,100% 30%,92% 100%,8% 100%);box-shadow:0 0 15px #ff397c,0 0 28px #b51c62}
+.rose-head{border-radius:50%;background:radial-gradient(ellipse at 50% 48%,#ffb2c8 0 10%,#c81758 12% 22%,#ff6b9b 24% 34%,#a90f50 37% 48%,#fa4b86 51% 62%,#7d1047 68%);box-shadow:0 0 13px #ff4b91,0 0 28px #c21b66}
+.daisy-head{width:86%;background:radial-gradient(circle at center,#ffbf38 0 13%,#fff0a3 14% 17%,transparent 18%);border-radius:50%}
+.daisy-head:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg,#fffef2 0deg 19deg,#ffe8ee 20deg 23deg,transparent 24deg 30deg);mask:radial-gradient(circle,#000 0 48%,transparent 50%);filter:drop-shadow(0 0 5px #fff)}
+.flower.tulip .stem{background:linear-gradient(90deg,#176b48,#a8ffc0,#176b48)}
+.flower.rose .stem{background:linear-gradient(90deg,#176b48,#b4ffbd,#176b48)}
+.flower.daisy .stem{background:linear-gradient(90deg,#176b48,#b4ffbd,#176b48)}
+.flower.tulip .leaf,.flower.rose .leaf,.flower.daisy .leaf{width:58px;height:22px}
 .caption{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#ffd7f6;font-size:clamp(19px,5vw,27px);letter-spacing:.05em;text-shadow:0 0 9px #ff8ae8,0 0 25px #e52acb;animation:twinkle 3s ease-in-out infinite alternate}
 @keyframes open{0%{filter:brightness(.35);scale:.12;opacity:0}65%{filter:brightness(1.35)}100%{filter:brightness(1);scale:1;opacity:.95}}
 @keyframes breathe{0%,100%{scale:.97;filter:drop-shadow(0 0 7px #d52bff)}50%{scale:1.04;filter:drop-shadow(0 0 17px #fa6bff)}}
@@ -43,6 +58,10 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
 <div class="garden">
 <div class="flower"><div class="stem"><i class="leaf"></i><i class="leaf two"></i></div><div class="bloom"><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="core"></i></div></div>
 <div class="flower"><div class="stem"><i class="leaf"></i><i class="leaf two"></i></div><div class="bloom"><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="core"></i></div></div>
+<div class="flower"><div class="stem"><i class="leaf"></i><i class="leaf two"></i></div><div class="bloom"><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="core"></i></div></div>
+<div class="flower tulip"><div class="stem"><i class="leaf"></i><i class="leaf two"></i></div><div class="special-head tulip-head"></div></div>
+<div class="flower rose"><div class="stem"><i class="leaf"></i><i class="leaf two"></i></div><div class="special-head rose-head"></div></div>
+<div class="flower daisy"><div class="stem"><i class="leaf"></i><i class="leaf two"></i></div><div class="special-head daisy-head"></div></div>
 <div class="flower"><div class="stem"><i class="leaf"></i><i class="leaf two"></i></div><div class="bloom"><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="core"></i></div></div>
 </div>
 <div class="caption">Senin için… ✨</div>
