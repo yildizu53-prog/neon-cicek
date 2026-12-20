@@ -36,9 +36,14 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
 .petal:nth-child(6){transform:translate(-50%,-90%) rotate(300deg);animation-delay:.4s}
 .core{position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1;border-radius:50%;background:#fff3bb;box-shadow:0 0 8px #fff,0 0 20px #ffca68,0 0 35px #ff8adf;transform:translate(-50%,-50%);z-index:3}
 .special-head{position:absolute;left:50%;top:var(--headY);width:76%;aspect-ratio:1;transform:translate(-50%,-50%);animation:breathe 5s ease-in-out infinite;filter:drop-shadow(0 0 9px #f34cff) drop-shadow(0 0 22px #c32aff)}
+.special-head:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,235,255,.88) 5px 7px),repeating-linear-gradient(90deg,transparent 0 5px,rgba(255,235,255,.82) 5px 7px);background-size:7px 7px;mix-blend-mode:screen;opacity:.9;filter:drop-shadow(0 0 4px #ff9cff);animation:ledFlicker 2.2s ease-in-out infinite alternate}
+.special-head.tulip-head:after{clip-path:polygon(0 30%,17% 12%,29% 29%,50% 0,70% 29%,84% 12%,100% 30%,92% 100%,8% 100%);border-radius:48% 48% 20% 20%}
+.special-head.rose-head:after{border-radius:50%;mask:radial-gradient(circle,#000 0 69%,transparent 71%)}
+.special-head.daisy-head:after{border-radius:50%;mask:radial-gradient(circle,#000 0 48%,transparent 50%)}
+@keyframes ledFlicker{0%{opacity:.55;filter:brightness(.85) drop-shadow(0 0 3px #ff8cff)}100%{opacity:1;filter:brightness(1.45) drop-shadow(0 0 9px #ffbaff)}}
 .tulip-head{width:64%;height:54%;top:var(--headY);border-radius:48% 48% 20% 20%;background:linear-gradient(90deg,#8c174d,#ff477d 35%,#ffe0f5 52%,#ff477d 70%,#8c174d);clip-path:polygon(0 30%,17% 12%,29% 29%,50% 0,70% 29%,84% 12%,100% 30%,92% 100%,8% 100%);box-shadow:0 0 15px #ff397c,0 0 28px #b51c62,0 0 45px #f52dff}
-.rose-head{border-radius:50%;background:radial-gradient(ellipse at 50% 48%,#fff0f8 0 8%,#ff70ba 10% 18%,#c81778 20% 29%,#ff91cf 31% 39%,#a90f70 42% 51%,#ff55b5 54% 64%,#7d1047 68%);box-shadow:0 0 13px #ff4bce,0 0 28px #c21bba,0 0 46px #f52dff}
-.daisy-head{width:86%;background:radial-gradient(circle at center,#ffbf38 0 13%,#fff0a3 14% 17%,transparent 18%);border-radius:50%}
+.rose-head{border-radius:50%;background:radial-gradient(ellipse at 50% 48%,#fff0f8 0 8%,#ff70ba 10% 18%,#c81778 20% 29%,#ff91cf 31% 39%,#a90f70 42% 51%,#ff55b5 54% 64%,#7d1047 68%);box-shadow:0 0 13px #ff4bce,0 0 28px #c21bba,0 0 46px #f52dff;overflow:hidden}
+.daisy-head{width:86%;background:radial-gradient(circle at center,#ffbf38 0 13%,#fff0a3 14% 17%,transparent 18%);border-radius:50%;filter:drop-shadow(0 0 9px #fff) drop-shadow(0 0 22px #ffcf4d)}
 .daisy-head:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg,#fffef2 0deg 19deg,#ffe8ee 20deg 23deg,transparent 24deg 30deg);mask:radial-gradient(circle,#000 0 48%,transparent 50%);filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 13px #fff)}
 .flower.tulip .stem,.flower.rose .stem,.flower.daisy .stem{background:linear-gradient(90deg,#087a43,#55ffad,#e1ffed,#43ff9a,#087a43);box-shadow:0 0 6px #9bffc5,0 0 16px #35ff9c,0 0 30px #00d878}
 .flower.tulip .leaf,.flower.rose .leaf,.flower.daisy .leaf{filter:drop-shadow(0 0 7px #50ffad)}
