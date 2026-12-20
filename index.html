@@ -22,8 +22,8 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
 .flower:nth-child(7){right:12%;--headY:32%;--tilt:17deg;transform:scale(.8)}
 .flower .stem{height:65%;left:50%;transform:rotate(var(--tilt));}
 .flower .bloom{top:var(--headY);}
-.stem{position:absolute;left:50%;bottom:0;width:5px;height:48%;border-radius:8px;background:linear-gradient(90deg,#176b48,#9dffc1,#176b48);box-shadow:0 0 12px #5aff9a;transform-origin:bottom;animation:sway 5s ease-in-out infinite alternate}
-.leaf{position:absolute;bottom:23%;left:50%;width:48px;height:19px;background:linear-gradient(90deg,#176b48,#9dffc1,#176b48);border-radius:100% 0 100% 0;box-shadow:0 0 12px #4bff9b;transform:rotate(-28deg);transform-origin:left center}
+.stem{position:absolute;left:50%;bottom:0;width:5px;height:48%;border-radius:8px;background:linear-gradient(90deg,#087a43 0%,#57ffad 35%,#d4ffe4 50%,#43ff9a 68%,#087a43 100%);box-shadow:0 0 5px #7bffb4,0 0 13px #24ff91,0 0 26px #00d878;transform-origin:bottom;animation:sway 5s ease-in-out infinite alternate}
+.leaf{position:absolute;bottom:23%;left:50%;width:48px;height:19px;background:linear-gradient(90deg,#087a43 0%,#4dffad 42%,#d6ffe6 52%,#32e987 70%,#087a43 100%);border-radius:100% 0 100% 0;box-shadow:0 0 7px #9bffc5,0 0 17px #35ff9c,0 0 28px #00d878;transform:rotate(-28deg);transform-origin:left center}
 .leaf.two{bottom:37%;transform:rotate(205deg) scale(.85)}
 .bloom{position:absolute;left:50%;top:var(--headY,20%);width:100%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(var(--tilt));transform-origin:center;animation:breathe 5s ease-in-out infinite}
 .petal{position:absolute;left:50%;top:50%;width:34%;height:62%;transform-origin:50% 90%;border-radius:52% 52% 18% 18%;background:linear-gradient(90deg,#7b1b9c,#e34be8 45%,#fff0ff 52%,#e34be8 62%,#7b1b9c);box-shadow:0 0 9px #e94aff,0 0 22px #b52aff;clip-path:polygon(50% 0,72% 18%,100% 58%,86% 100%,14% 100%,0 58%,28% 18%);opacity:.92;animation:open 2.8s cubic-bezier(.2,.75,.25,1) both}
@@ -35,14 +35,14 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
 .petal:nth-child(5){transform:translate(-50%,-90%) rotate(240deg);animation-delay:.32s}
 .petal:nth-child(6){transform:translate(-50%,-90%) rotate(300deg);animation-delay:.4s}
 .core{position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1;border-radius:50%;background:#fff3bb;box-shadow:0 0 8px #fff,0 0 20px #ffca68,0 0 35px #ff8adf;transform:translate(-50%,-50%);z-index:3}
-.special-head{position:absolute;left:50%;top:var(--headY);width:76%;aspect-ratio:1;transform:translate(-50%,-50%);animation:breathe 5s ease-in-out infinite}
-.tulip-head{width:64%;height:54%;top:var(--headY);border-radius:48% 48% 20% 20%;background:linear-gradient(90deg,#8c174d,#ff477d 35%,#ffd1df 52%,#ff477d 70%,#8c174d);clip-path:polygon(0 30%,17% 12%,29% 29%,50% 0,70% 29%,84% 12%,100% 30%,92% 100%,8% 100%);box-shadow:0 0 15px #ff397c,0 0 28px #b51c62}
-.rose-head{border-radius:50%;background:radial-gradient(ellipse at 50% 48%,#ffb2c8 0 10%,#c81758 12% 22%,#ff6b9b 24% 34%,#a90f50 37% 48%,#fa4b86 51% 62%,#7d1047 68%);box-shadow:0 0 13px #ff4b91,0 0 28px #c21b66}
+.special-head{position:absolute;left:50%;top:var(--headY);width:76%;aspect-ratio:1;transform:translate(-50%,-50%);animation:breathe 5s ease-in-out infinite;filter:drop-shadow(0 0 9px #f34cff) drop-shadow(0 0 22px #c32aff)}
+.tulip-head{width:64%;height:54%;top:var(--headY);border-radius:48% 48% 20% 20%;background:linear-gradient(90deg,#8c174d,#ff477d 35%,#ffe0f5 52%,#ff477d 70%,#8c174d);clip-path:polygon(0 30%,17% 12%,29% 29%,50% 0,70% 29%,84% 12%,100% 30%,92% 100%,8% 100%);box-shadow:0 0 15px #ff397c,0 0 28px #b51c62,0 0 45px #f52dff}
+.rose-head{border-radius:50%;background:radial-gradient(ellipse at 50% 48%,#fff0f8 0 8%,#ff70ba 10% 18%,#c81778 20% 29%,#ff91cf 31% 39%,#a90f70 42% 51%,#ff55b5 54% 64%,#7d1047 68%);box-shadow:0 0 13px #ff4bce,0 0 28px #c21bba,0 0 46px #f52dff}
 .daisy-head{width:86%;background:radial-gradient(circle at center,#ffbf38 0 13%,#fff0a3 14% 17%,transparent 18%);border-radius:50%}
-.daisy-head:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg,#fffef2 0deg 19deg,#ffe8ee 20deg 23deg,transparent 24deg 30deg);mask:radial-gradient(circle,#000 0 48%,transparent 50%);filter:drop-shadow(0 0 5px #fff)}
-.flower.tulip .stem{background:linear-gradient(90deg,#176b48,#a8ffc0,#176b48)}
-.flower.rose .stem{background:linear-gradient(90deg,#176b48,#b4ffbd,#176b48)}
-.flower.daisy .stem{background:linear-gradient(90deg,#176b48,#b4ffbd,#176b48)}
+.daisy-head:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg,#fffef2 0deg 19deg,#ffe8ee 20deg 23deg,transparent 24deg 30deg);mask:radial-gradient(circle,#000 0 48%,transparent 50%);filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 13px #fff)}
+.flower.tulip .stem,.flower.rose .stem,.flower.daisy .stem{background:linear-gradient(90deg,#087a43,#55ffad,#e1ffed,#43ff9a,#087a43);box-shadow:0 0 6px #9bffc5,0 0 16px #35ff9c,0 0 30px #00d878}
+.flower.tulip .leaf,.flower.rose .leaf,.flower.daisy .leaf{filter:drop-shadow(0 0 7px #50ffad)}
+.tulip-head:after,.rose-head:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 5px,#ffe4ff99 5px 7px),repeating-linear-gradient(90deg,transparent 0 5px,#ffe4ff88 5px 7px);mix-blend-mode:screen;opacity:.8;border-radius:inherit;clip-path:inherit;pointer-events:none}
 .flower.tulip .leaf,.flower.rose .leaf,.flower.daisy .leaf{width:58px;height:22px}
 .caption{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#ffd7f6;font-size:clamp(19px,5vw,27px);letter-spacing:.05em;text-shadow:0 0 9px #ff8ae8,0 0 25px #e52acb;animation:twinkle 3s ease-in-out infinite alternate}
 @keyframes open{0%{filter:brightness(.35);scale:.12;opacity:0}65%{filter:brightness(1.35)}100%{filter:brightness(1);scale:1;opacity:.95}}
