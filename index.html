@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08030b">
+<title>Sana Bir Çiçek 🌹</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08030b;color:#fff;font-family:system-ui,-apple-system,sans-serif}
+canvas{display:block;width:100%;height:100%;touch-action:manipulation}
+.note{position:fixed;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));text-align:center;padding:0 20px;pointer-events:none;text-shadow:0 0 14px #ff6ba9}
+.note h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(25px,6vw,42px);margin:0 0 7px;color:#ffd7e7}
+.note p{font-size:13px;letter-spacing:2px;margin:0;color:#eebbd0}
+.hint{position:fixed;top:max(20px,env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:11px;letter-spacing:3px;color:#c58ba9;opacity:.8}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Parlayan pembe çiçek animasyonu"></canvas>
+<div class="hint">✦ SENİN İÇİN ✦</div>
+<div class="note"><h1>Günün en güzel çiçeği…</h1><p>GÜZELLİKLER HEP SENİNLE OLSUN</p></div>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');let w,h,dpr;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+const stars=Array.from({length:130},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.3,p:Math.random()*6.28}));
+function glow(x,y,r,color,blur=18){ctx.save();ctx.shadowColor=color;ctx.shadowBlur=blur;ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore()}
+function petal(x,y,rx,ry,a,t){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(1,ry/rx);let g=ctx.createRadialGradient(-rx*.25,-rx*.2,2,0,0,rx);g.addColorStop(0,'#ffe3f0');g.addColorStop(.25,'#ff91c0');g.addColorStop(.65,'#dc347e');g.addColorStop(1,'#650b3c');ctx.fillStyle=g;ctx.strokeStyle='rgba(255,190,220,.85)';ctx.lineWidth=1.4;ctx.shadowColor='#ff3e9b';ctx.shadowBlur=17;ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-rx*.95,-rx*.55,-rx*.8,-rx*1.15,0,-rx*1.12);ctx.bezierCurveTo(rx*.8,-rx*1.15,rx*.95,-rx*.55,0,0);ctx.fill();ctx.stroke();ctx.restore()}
+function leaf(x,y,len,a){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.shadowColor='#7cff9d';ctx.shadowBlur=16;let g=ctx.createLinearGradient(0,0,len,0);g.addColorStop(0,'#123b2c');g.addColorStop(.5,'#4eaa61');g.addColorStop(1,'#b3f5a4');ctx.fillStyle=g;ctx.strokeStyle='#b4efa1';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(len*.35,-30,len,0);ctx.quadraticCurveTo(len*.45,34,0,0);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(len,0);ctx.strokeStyle='rgba(220,255,190,.8)';ctx.stroke();ctx.restore()}
+function rose(x,y,s,time){let pulse=1+Math.sin(time*1.5)*.025;ctx.save();ctx.translate(x,y);ctx.scale(pulse,pulse);for(let ring=3;ring>=0;ring--){let n=ring===3?9:ring===2?8:ring===1?7:6,rad=s*(.22+ring*.18);for(let i=0;i<n;i++){let a=i*Math.PI*2/n+ring*.42+time*.025;petal(Math.cos(a)*rad*.55,Math.sin(a)*rad*.30,s*(.42-ring*.045),s*(.28-ring*.025),a+.45,time)}}for(let i=0;i<5;i++){let a=i*1.25+time*.12;petal(Math.cos(a)*s*.12,Math.sin(a)*s*.07,s*.23,s*.14,a, time)}ctx.restore()}
+function draw(ms){let t=ms/1000;ctx.clearRect(0,0,w,h);let bg=ctx.createRadialGradient(w*.5,h*.43,10,w*.5,h*.43,Math.max(w,h)*.75);bg.addColorStop(0,'#24101f');bg.addColorStop(.55,'#100812');bg.addColorStop(1,'#030205');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+for(const s of stars){let a=.25+.7*(.5+.5*Math.sin(t*2+s.p));glow(s.x*w,s.y*h,s.r*a,'rgba(255,190,225,.8)',8)}
+let scale=Math.min(w/420,h/700,1.15),cx=w/2,base=h*.78,stemTop=h*.35;
+ctx.save();ctx.translate(cx,0);ctx.scale(scale,scale);ctx.translate(-cx,0);
+ctx.strokeStyle='#70bd72';ctx.lineWidth=5;ctx.shadowColor='#64ff91';ctx.shadowBlur=18;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx,base);ctx.bezierCurveTo(cx-18,base-120,cx+15,base-250,cx,stemTop+90);ctx.stroke();
+leaf(cx,base-105,135,Math.PI*1.12);leaf(cx+4,base-175,120,-.72);leaf(cx-2,base-245,112,2.65);leaf(cx,base-315,105,-.5);
+ctx.restore();
+let topY=h*.34,mainS=Math.min(w*.33,135);rose(cx,topY,mainS,t);rose(cx-mainS*.95,topY+mainS*1.15,mainS*.72,t+1.2);rose(cx+mainS*.92,topY+mainS*.88,mainS*.58,t+2);
+for(let i=0;i<22;i++){let a=i*2.4+t*.2,x=cx+Math.cos(a)*(mainS*.7),y=topY+Math.sin(a)*(mainS*.48);glow(x,y,1.5,'#ffc5df',12)}
+requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+c.addEventListener('click',()=>{for(let i=0;i<24;i++){let x=Math.random()*w,y=Math.random()*h;glow(x,y,2,'#ff9fc9',24)}});
+</script>
+</body></html>
