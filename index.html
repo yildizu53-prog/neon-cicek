@@ -149,8 +149,22 @@ function makePetal(parent,index,scale){
  return petal;
 }
 function makeLily(x,y,z,scale,phase){
- const root=new THREE.Group();root.position.set(x,y,z);root.scale.setScalar(scale);scene.add(root);
- const sway=new THREE.Group();root.add(sway);
+ // Kök noktası toprağa sabitlenir; gövde ve çiçek tohumdan yukarı doğru büyür.
+ const groundY=y-3.1*scale;
+ const root=new THREE.Group();root.position.set(x,groundY,z);root.scale.setScalar(.001);scene.add(root);
+ const seed=new THREE.Group();seed.position.set(x,groundY,z+.02);scene.add(seed);
+ const seedCore=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),new THREE.MeshBasicMaterial({color:0xff8bdb}));
+ seedCore.scale.set(1,.62,.7);seed.add(seedCore);
+ const seedGlow=new THREE.Sprite(glowSprite('rgba(255,95,220,1)',.85));
+ seedGlow.scale.set(.7,.7,1);seed.add(seedGlow);
+ const soilPos=[],soilCol=[];
+ for(let k=0;k<100;k++){
+  const a=Math.random()*Math.PI*2,r=.13+Math.random()*.3;
+  soilPos.push(Math.cos(a)*r,Math.sin(a)*.012,Math.sin(a)*r);
+  const c=colorMix(0x4b285c,0xff8bdb,Math.random()*.45);soilCol.push(c.r,c.g,c.b);
+ }
+ pointCloud(seed,soilPos,soilCol,.025);
+ const sway=new THREE.Group();sway.position.y=3.1;root.add(sway);
  makeStem(sway,3.1,rand(-.18,.18));
  const bloom=new THREE.Group();bloom.position.set(0,0,0);sway.add(bloom);
  const aura=new THREE.Sprite(glowSprite('rgba(255,75,220,1)',.23));
@@ -173,7 +187,7 @@ function makeLily(x,y,z,scale,phase){
   }
   pointCloud(bloom,pp,pc,.035);
  }
- return {root,sway,bloom,petals,phase};
+ return {root,seed,seedGlow,sway,bloom,petals,phase,scale,groundY};
 }
 const lilies=[
  makeLily(-2.15,-.15,-.3,.78,0),
@@ -198,11 +212,19 @@ function animate(){
  requestAnimationFrame(animate);
  const t=clock.getElapsedTime();performanceTime=t;
  lilies.forEach((f,i)=>{
-  f.sway.rotation.z=Math.sin(t*.72+f.phase)*.035;
-  f.sway.rotation.x=Math.sin(t*.53+f.phase)*.018;
-  const open=.94+.06*Math.sin(t*.8+f.phase);
-  f.petals.forEach((p,j)=>{p.scale.y=open;p.rotation.x=.045*Math.sin(t*.7+j+f.phase);});
-  f.bloom.rotation.y=Math.sin(t*.34+f.phase)*.09;
+  // Her zambak farklı zamanda filizlenir; büyüme yumuşakça hızlanıp yavaşlar.
+  const delay=f.phase*.48;
+  const raw=THREE.MathUtils.clamp((t-delay)/4.8,0,1);
+  const growth=raw*raw*(3-2*raw);
+  f.root.scale.setScalar(f.scale*Math.max(.001,growth));
+  f.seed.scale.setScalar(Math.max(.001,1-growth));
+  f.seedGlow.material.opacity=1-growth;
+  f.sway.rotation.z=Math.sin(t*.72+f.phase)*.035*growth;
+  f.sway.rotation.x=Math.sin(t*.53+f.phase)*.018*growth;
+  const bloomProgress=THREE.MathUtils.clamp((growth-.48)/.52,0,1);
+  const open=.035+.965*bloomProgress*(.97+.03*Math.sin(t*.8+f.phase));
+  f.petals.forEach((p,j)=>{p.scale.y=open;p.rotation.x=.045*Math.sin(t*.7+j+f.phase)*growth;});
+  f.bloom.rotation.y=Math.sin(t*.34+f.phase)*.09*growth;
  });
  pinkLight.intensity=24+7*Math.sin(t*1.7);
  dust.material.opacity=.62+.25*(.5+.5*Math.sin(t*1.1));
