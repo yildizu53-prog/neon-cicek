@@ -192,7 +192,8 @@ for(let i=0;i<1600;i++){
 const dust=pointCloud(scene,dustPos,dustCol,.022);
 const dustBase=dust.geometry.attributes.position.array.slice();
 
-let performanceTime=0;\nconst clock=new THREE.Clock();
+let performanceTime=0;
+const clock=new THREE.Clock();
 function animate(){
  requestAnimationFrame(animate);
  const t=clock.getElapsedTime();performanceTime=t;
