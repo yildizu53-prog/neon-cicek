@@ -80,6 +80,7 @@ function makeStem(group,height,lean){
  }
  return group;
 }
+let performanceTime=0;
 function makePetal(parent,index,scale){
  // Her taç yaprağı çiçek merkezinden dışarı ve yukarı doğru kıvrılır.
  // Yüzey binlerce küçük LED benzeri noktayla örneklenir.
@@ -192,7 +193,6 @@ for(let i=0;i<1600;i++){
 const dust=pointCloud(scene,dustPos,dustCol,.022);
 const dustBase=dust.geometry.attributes.position.array.slice();
 
-let performanceTime=0;
 const clock=new THREE.Clock();
 function animate(){
  requestAnimationFrame(animate);
