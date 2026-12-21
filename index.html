@@ -81,35 +81,50 @@ function makeStem(group,height,lean){
  return group;
 }
 function makePetal(parent,index,scale){
- const petal=new THREE.Group();petal.rotation.z=index*Math.PI/3;parent.add(petal);
+ // Her taç yaprağı çiçek merkezinden dışarı ve yukarı doğru kıvrılır.
+ // Yüzey binlerce küçük LED benzeri noktayla örneklenir.
+ const petal=new THREE.Group();
+ const angle=index*Math.PI/3 + Math.PI/6;
+ petal.rotation.y=angle;
+ parent.add(petal);
  const positions=[],colors=[];
- const rows=44,cols=25;
+ const rows=76,cols=35;
  for(let i=0;i<rows;i++){
-  const u=.025+.975*i/(rows-1);
+  const u=.012+.988*i/(rows-1);
   for(let j=0;j<cols;j++){
    const v=-1+2*j/(cols-1);
-   const width=.39*Math.pow(Math.sin(Math.PI*u),.72);
-   const x=1.48*u;
-   const y=width*v;
-   const z=.12*Math.sin(Math.PI*u)+.34*u*u+.12*v*v*Math.sin(Math.PI*u);
-   positions.push(x*scale,y*scale,z*scale);
-   const edge=Math.abs(v),tip=Math.pow(u,1.5);
-   let cc=colorMix(0x72105f,0xff38d8,.32+.55*tip);
-   cc.lerp(new THREE.Color(0xffeaff),THREE.MathUtils.clamp((edge*.22+tip*.22),0,.42));
+   const width=.43*Math.pow(Math.sin(Math.PI*u),.68)*(1-.18*u);
+   const radial=1.62*u;
+   const lateral=width*v;
+   // Uzun, kıvrık zambak yaprağı: yükselir, sonra ucu geriye kıvrılır.
+   const rise=.12 + .88*Math.sin(Math.PI*u*.72) - .24*u*u;
+   const cup=.13*v*v*Math.sin(Math.PI*u);
+   const x=radial*scale;
+   const y=(rise+cup)*scale;
+   const z=lateral*scale;
+   positions.push(x,y,z);
+   const edge=Math.abs(v);
+   let cc=colorMix(0x65105e,0xff35d9,.22+.66*u);
+   cc.lerp(new THREE.Color(0xffeaff),THREE.MathUtils.clamp(.12+edge*.22+Math.pow(u,5)*.42,0,.62));
+   // İnce koyu damar çizgileri ve canlı parlak kenarlar.
+   const vein=Math.exp(-Math.pow((v*5.5-Math.sin(u*9)*.22),2));
+   cc.lerp(new THREE.Color(0xffffff),vein*.17);
    colors.push(cc.r,cc.g,cc.b);
   }
  }
- // Add thousands of fine LED-like particles along each petal surface.
- pointCloud(petal,positions,colors,.027*scale);
- // central glowing vein with travelling bright pulse
+ pointCloud(petal,positions,colors,.023*scale);
+ // Yaprak boyunca kayan beyaz-magenta ışık damarı.
  const veinPos=[],veinCol=[];
- for(let k=0;k<130;k++){
-  const u=.08+.9*k/129,v=0;
-  veinPos.push(1.48*u*scale,0,(.12*Math.sin(Math.PI*u)+.34*u*u)*scale+.012);
-  const glow=.55+.45*Math.sin(k*.16);
-  const cc=colorMix(0xff73ec,0xffffff,glow);veinCol.push(cc.r,cc.g,cc.b);
+ for(let k=0;k<210;k++){
+  const u=.035+.94*k/209;
+  const wave=(u*2.7-performanceTime*.42+index*.13)%1;
+  const pulse=Math.exp(-Math.pow((wave-.5)/.13,2));
+  const y=(.12+.88*Math.sin(Math.PI*u*.72)-.24*u*u)*scale;
+  veinPos.push(1.62*u*scale,y+.012*scale,0);
+  const c=colorMix(0xff72eb,0xffffff,.25+.72*pulse);
+  veinCol.push(c.r,c.g,c.b);
  }
- pointCloud(petal,veinPos,veinCol,.045*scale);
+ pointCloud(petal,veinPos,veinCol,.032*scale);
  return petal;
 }
 function makeLily(x,y,z,scale,phase){
@@ -155,10 +170,10 @@ for(let i=0;i<1600;i++){
 const dust=pointCloud(scene,dustPos,dustCol,.022);
 const dustBase=dust.geometry.attributes.position.array.slice();
 
-const clock=new THREE.Clock();
+let performanceTime=0;\nconst clock=new THREE.Clock();
 function animate(){
  requestAnimationFrame(animate);
- const t=clock.getElapsedTime();
+ const t=clock.getElapsedTime();performanceTime=t;
  lilies.forEach((f,i)=>{
   f.sway.rotation.z=Math.sin(t*.72+f.phase)*.035;
   f.sway.rotation.x=Math.sin(t*.53+f.phase)*.018;
