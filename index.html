@@ -213,16 +213,18 @@ function animate(){
  const t=clock.getElapsedTime();performanceTime=t;
  lilies.forEach((f,i)=>{
   // Her zambak farklı zamanda filizlenir; büyüme yumuşakça hızlanıp yavaşlar.
-  const delay=f.phase*.48;
-  const raw=THREE.MathUtils.clamp((t-delay)/4.8,0,1);
+  // Tohum önce görünür; gövde dikey olarak topraktan yükselir, çiçek en son açılır.
+  const delay=f.phase*1.25;
+  const raw=THREE.MathUtils.clamp((t-delay)/8.0,0,1);
   const growth=raw*raw*(3-2*raw);
-  f.root.scale.setScalar(f.scale*Math.max(.001,growth));
+  f.root.scale.set(f.scale,f.scale*Math.max(.001,growth),f.scale);
   f.seed.scale.setScalar(Math.max(.001,1-growth));
   f.seedGlow.material.opacity=1-growth;
   f.sway.rotation.z=Math.sin(t*.72+f.phase)*.035*growth;
   f.sway.rotation.x=Math.sin(t*.53+f.phase)*.018*growth;
-  const bloomProgress=THREE.MathUtils.clamp((growth-.48)/.52,0,1);
-  const open=.035+.965*bloomProgress*(.97+.03*Math.sin(t*.8+f.phase));
+  const bloomProgress=THREE.MathUtils.clamp((growth-.58)/.42,0,1);
+  f.bloom.scale.setScalar(Math.max(.001,bloomProgress));
+  const open=.015+.985*bloomProgress*(.97+.03*Math.sin(t*.8+f.phase));
   f.petals.forEach((p,j)=>{p.scale.y=open;p.rotation.x=.045*Math.sin(t*.7+j+f.phase)*growth;});
   f.bloom.rotation.y=Math.sin(t*.34+f.phase)*.09*growth;
  });
