@@ -125,6 +125,26 @@ function makePetal(parent,index,scale){
   veinCol.push(c.r,c.g,c.b);
  }
  pointCloud(petal,veinPos,veinCol,.032*scale);
+ // İnci gibi parlayan iki kenar çizgisi ve taç yaprağı uçlarında ışık tohumları.
+ const rimPos=[],rimCol=[];
+ for(let k=0;k<260;k++){
+  const u=.025+.95*k/259;
+  const width=.43*Math.pow(Math.sin(Math.PI*u),.68)*(1-.18*u);
+  const rise=.12+.88*Math.sin(Math.PI*u*.72)-.24*u*u;
+  for(const side of [-1,1]){
+   rimPos.push(1.62*u*scale,(rise+.012)*scale,side*width*scale);
+   const c=colorMix(0xff69e8,0xfff5ff,.35+.55*Math.pow(u,2));
+   rimCol.push(c.r,c.g,c.b);
+  }
+ }
+ pointCloud(petal,rimPos,rimCol,.027*scale);
+ const tipPos=[],tipCol=[];
+ for(let k=0;k<90;k++){
+  const a=Math.random()*Math.PI*2,r=rand(.005,.12);
+  tipPos.push((1.55+r*Math.cos(a))*scale,(.12+.88*Math.sin(Math.PI*.72)-.24+r*Math.sin(a)*.7)*scale,r*.55*scale);
+  const c=colorMix(0xff5de1,0xffffff,Math.random());tipCol.push(c.r,c.g,c.b);
+ }
+ pointCloud(petal,tipPos,tipCol,.038*scale);
  return petal;
 }
 function makeLily(x,y,z,scale,phase){
@@ -132,6 +152,8 @@ function makeLily(x,y,z,scale,phase){
  const sway=new THREE.Group();root.add(sway);
  makeStem(sway,3.1,rand(-.18,.18));
  const bloom=new THREE.Group();bloom.position.set(0,0,0);sway.add(bloom);
+ const aura=new THREE.Sprite(glowSprite('rgba(255,75,220,1)',.23));
+ aura.position.set(0,.12,-.28);aura.scale.set(2.5,2.5,1);bloom.add(aura);
  const petals=[];
  for(let i=0;i<6;i++)petals.push(makePetal(bloom,i,1));
  // glowing pollen centre and six filaments
@@ -182,6 +204,7 @@ function animate(){
   f.bloom.rotation.y=Math.sin(t*.34+f.phase)*.09;
  });
  pinkLight.intensity=24+7*Math.sin(t*1.7);
+ dust.material.opacity=.62+.25*(.5+.5*Math.sin(t*1.1));
  greenLight.intensity=10+3*Math.sin(t*1.2+1);
  const a=dust.geometry.attributes.position.array;
  for(let i=0;i<a.length;i+=3){a[i+1]=dustBase[i+1]+Math.sin(t*.28+dustBase[i]*1.7)*.035;}
