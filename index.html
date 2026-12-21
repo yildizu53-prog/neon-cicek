@@ -1,318 +1,62 @@
 <!doctype html>
-<html lang="tr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#030008">
-<title>Senin için… ✨</title>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#030008"><title>Senin için… ✨</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020106}
-body{font-family:Georgia,serif;color:#ffe5fb}.stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#16091f 0,#08030e 48%,#010105 100%)}
-canvas{display:block;width:100%;height:100%;touch-action:pan-y}
-.message{position:absolute;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom));text-align:center;font-size:clamp(19px,4vw,28px);letter-spacing:.08em;color:#ffe0fa;text-shadow:0 0 8px #ff79e8,0 0 24px #d52aff;pointer-events:none;animation:pulse 3s ease-in-out infinite}
-.hint{position:absolute;top:16px;left:0;right:0;text-align:center;color:#d7a9e7;font:11px system-ui;letter-spacing:.22em;opacity:.7;pointer-events:none}
-@keyframes pulse{50%{opacity:.65;filter:brightness(1.4)}}
-</style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-</head>
-<body>
-<div class="stage"><div class="hint">A LITTLE UNIVERSE, JUST FOR YOU</div><div class="message">Senin için… ✨</div></div>
-<script type="module">
-import * as THREE from 'three';
-
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x020106);
-scene.fog=new THREE.FogExp2(0x07020d,.035);
-const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);
-camera.position.set(0,1.1,10.8);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.setSize(innerWidth,innerHeight);
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.45;
-document.querySelector('.stage').appendChild(renderer.domElement);
-
-scene.add(new THREE.AmbientLight(0x8e5aaa,1.2));
-const pinkLight=new THREE.PointLight(0xff36d8,28,12);pinkLight.position.set(0,2,3);scene.add(pinkLight);
-const greenLight=new THREE.PointLight(0x20ff91,12,9);greenLight.position.set(0,-2,2);scene.add(greenLight);
-
-function glowSprite(color,opacity=1){
- const c=document.createElement('canvas');c.width=c.height=128;
- const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
- g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.12,color);g.addColorStop(.38,color.replace('1)','0.32)'));g.addColorStop(1,'rgba(0,0,0,0)');
- x.fillStyle=g;x.fillRect(0,0,128,128);
- const tex=new THREE.CanvasTexture(c);
- return new THREE.SpriteMaterial({map:tex,color:0xffffff,transparent:true,opacity,blending:THREE.AdditiveBlending,depthWrite:false});
-}
-const moon=new THREE.Sprite(glowSprite('rgba(190,120,255,1)',.65));moon.position.set(0,3.4,-3);moon.scale.set(4.4,4.4,1);scene.add(moon);
-
-const rand=(a,b)=>a+Math.random()*(b-a);
-function pointCloud(parent,positions,colors,sizes=1.0){
- const geo=new THREE.BufferGeometry();
- geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
- geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
- const mat=new THREE.PointsMaterial({size:sizes,vertexColors:true,transparent:true,opacity:.94,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true});
- const p=new THREE.Points(geo,mat);parent.add(p);return p;
-}
-function colorMix(a,b,t){return new THREE.Color(a).lerp(new THREE.Color(b),THREE.MathUtils.clamp(t,0,1))}
-function makeStem(group,height,lean){
- const pos=[],col=[];
- for(let i=0;i<800;i++){
-  const u=Math.random(),ang=Math.random()*Math.PI*2;
-  const x=lean*u*u+Math.cos(ang)*.018,y=-height+height*u,z=Math.sin(ang)*.018;
-  pos.push(x,y,z);
-  const c=colorMix(0x063d27,0x66ffad,.25+.7*u);col.push(c.r,c.g,c.b);
- }
- pointCloud(group,pos,col,.035);
- // tiny bright flecks on the stalk
- const leafGroup=new THREE.Group();group.add(leafGroup);
- for(const side of [-1,1]){
-  const p=[],c=[];
-  for(let i=0;i<440;i++){
-   const u=Math.random(),v=rand(-1,1),length=.9;
-   const x=lean*(.28+u*.3)+side*u*length;
-   const y=-height*(.68-u*.24)+Math.sin(u*Math.PI)*v*.16;
-   const z=.02+Math.sin(u*Math.PI)*.12+v*.025;
-   p.push(x,y,z);const cc=colorMix(0x08743c,0x83ffc1,.35+.6*u);c.push(cc.r,cc.g,cc.b);
-  }
-  pointCloud(leafGroup,p,c,.045);
- }
- return group;
-}
-let performanceTime=0;
-function makePetal(parent,index,scale){
- // Her taç yaprağı çiçek merkezinden dışarı ve yukarı doğru kıvrılır.
- // Yüzey binlerce küçük LED benzeri noktayla örneklenir.
- const petal=new THREE.Group();
- const angle=index*Math.PI/3 + Math.PI/6;
- petal.rotation.y=angle;
- parent.add(petal);
- const positions=[],colors=[];
- const rows=76,cols=35;
- for(let i=0;i<rows;i++){
-  const u=.012+.988*i/(rows-1);
-  for(let j=0;j<cols;j++){
-   const v=-1+2*j/(cols-1);
-   const width=.43*Math.pow(Math.sin(Math.PI*u),.68)*(1-.18*u);
-   const radial=1.62*u;
-   const lateral=width*v;
-   // Uzun, kıvrık zambak yaprağı: yükselir, sonra ucu geriye kıvrılır.
-   const rise=.12 + .88*Math.sin(Math.PI*u*.72) - .24*u*u;
-   const cup=.13*v*v*Math.sin(Math.PI*u);
-   const x=radial*scale;
-   const y=(rise+cup)*scale;
-   const z=lateral*scale;
-   positions.push(x,y,z);
-   const edge=Math.abs(v);
-   let cc=colorMix(0x65105e,0xff35d9,.22+.66*u);
-   cc.lerp(new THREE.Color(0xffeaff),THREE.MathUtils.clamp(.12+edge*.22+Math.pow(u,5)*.42,0,.62));
-   // İnce koyu damar çizgileri ve canlı parlak kenarlar.
-   const vein=Math.exp(-Math.pow((v*5.5-Math.sin(u*9)*.22),2));
-   cc.lerp(new THREE.Color(0xffffff),vein*.17);
-   colors.push(cc.r,cc.g,cc.b);
-  }
- }
- pointCloud(petal,positions,colors,.023*scale);
- // Yaprak boyunca kayan beyaz-magenta ışık damarı.
- const veinPos=[],veinCol=[];
- for(let k=0;k<210;k++){
-  const u=.035+.94*k/209;
-  const wave=(u*2.7-performanceTime*.42+index*.13)%1;
-  const pulse=Math.exp(-Math.pow((wave-.5)/.13,2));
-  const y=(.12+.88*Math.sin(Math.PI*u*.72)-.24*u*u)*scale;
-  veinPos.push(1.62*u*scale,y+.012*scale,0);
-  const c=colorMix(0xff72eb,0xffffff,.25+.72*pulse);
-  veinCol.push(c.r,c.g,c.b);
- }
- pointCloud(petal,veinPos,veinCol,.032*scale);
- // İnci gibi parlayan iki kenar çizgisi ve taç yaprağı uçlarında ışık tohumları.
- const rimPos=[],rimCol=[];
- for(let k=0;k<260;k++){
-  const u=.025+.95*k/259;
-  const width=.43*Math.pow(Math.sin(Math.PI*u),.68)*(1-.18*u);
-  const rise=.12+.88*Math.sin(Math.PI*u*.72)-.24*u*u;
-  for(const side of [-1,1]){
-   rimPos.push(1.62*u*scale,(rise+.012)*scale,side*width*scale);
-   const c=colorMix(0xff69e8,0xfff5ff,.35+.55*Math.pow(u,2));
-   rimCol.push(c.r,c.g,c.b);
-  }
- }
- pointCloud(petal,rimPos,rimCol,.027*scale);
- const tipPos=[],tipCol=[];
- for(let k=0;k<90;k++){
-  const a=Math.random()*Math.PI*2,r=rand(.005,.12);
-  tipPos.push((1.55+r*Math.cos(a))*scale,(.12+.88*Math.sin(Math.PI*.72)-.24+r*Math.sin(a)*.7)*scale,r*.55*scale);
-  const c=colorMix(0xff5de1,0xffffff,Math.random());tipCol.push(c.r,c.g,c.b);
- }
- pointCloud(petal,tipPos,tipCol,.038*scale);
- return petal;
-}
-function makeLily(x,y,z,scale,phase){
- // Kök noktası toprağa sabitlenir; gövde ve çiçek tohumdan yukarı doğru büyür.
- const groundY=y-3.1*scale;
- const root=new THREE.Group();root.position.set(x,groundY,z);root.scale.setScalar(.001);scene.add(root);
- const seed=new THREE.Group();seed.position.set(x,groundY,z+.02);scene.add(seed);
- const seedCore=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),new THREE.MeshBasicMaterial({color:0xff8bdb}));
- seedCore.scale.set(1,.62,.7);seed.add(seedCore);
- const seedGlow=new THREE.Sprite(glowSprite('rgba(255,95,220,1)',.85));
- seedGlow.scale.set(.7,.7,1);seed.add(seedGlow);
- const soilPos=[],soilCol=[];
- for(let k=0;k<100;k++){
-  const a=Math.random()*Math.PI*2,r=.13+Math.random()*.3;
-  soilPos.push(Math.cos(a)*r,Math.sin(a)*.012,Math.sin(a)*r);
-  const c=colorMix(0x4b285c,0xff8bdb,Math.random()*.45);soilCol.push(c.r,c.g,c.b);
- }
- pointCloud(seed,soilPos,soilCol,.025);
- const sway=new THREE.Group();sway.position.y=3.1;root.add(sway);
- makeStem(sway,3.1,rand(-.18,.18));
- const bloom=new THREE.Group();bloom.position.set(0,0,0);sway.add(bloom); // Çiçek yüzeyi kameraya, yani öne bakar.
- const aura=new THREE.Sprite(glowSprite('rgba(255,75,220,1)',.23));
- aura.position.set(0,.12,-.28);aura.scale.set(2.5,2.5,1);bloom.add(aura);
- const petals=[];
- for(let i=0;i<6;i++)petals.push(makePetal(bloom,i,1));
- // glowing pollen centre and six filaments
- const cp=[],cc=[];
- for(let i=0;i<360;i++){
-  const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*.19;
-  cp.push(Math.cos(a)*r,Math.sin(a)*r,.16+rand(-.035,.035));
-  const c=colorMix(0xff9a32,0xffffdc,Math.random());cc.push(c.r,c.g,c.b);
- }
- pointCloud(bloom,cp,cc,.052);
- for(let i=0;i<6;i++){
-  const a=i*Math.PI/3,pp=[],pc=[];
-  for(let k=0;k<90;k++){
-   const u=k/89;pp.push(Math.cos(a)*u*.43,Math.sin(a)*u*.43,.13+u*.22);
-   const c=colorMix(0xffb23d,0xffffff,u);pc.push(c.r,c.g,c.b);
-  }
-  pointCloud(bloom,pp,pc,.035);
- }
- return {root,seed,seedGlow,sway,bloom,petals,phase,scale,groundY};
-}
-function makeRose(x,y,z,scale,phase){
- const height=2.85,groundY=y-height*scale;
- const root=new THREE.Group();root.position.set(x,groundY,z);root.scale.setScalar(.001);scene.add(root);
- const seed=new THREE.Group();seed.position.set(x,groundY,z+.03);scene.add(seed);
- const seedCore=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),new THREE.MeshBasicMaterial({color:0xff263f}));
- seedCore.scale.set(1,.62,.7);seed.add(seedCore);
- const seedGlow=new THREE.Sprite(glowSprite('rgba(255,25,55,1)',.9));seedGlow.scale.set(.72,.72,1);seed.add(seedGlow);
- const soilPos=[],soilCol=[];
- for(let k=0;k<100;k++){const a=Math.random()*Math.PI*2,r=.13+Math.random()*.3;soilPos.push(Math.cos(a)*r,Math.sin(a)*.012,Math.sin(a)*r);const c=colorMix(0x4b1828,0xff334f,Math.random()*.5);soilCol.push(c.r,c.g,c.b);}
- pointCloud(seed,soilPos,soilCol,.025);
- const sway=new THREE.Group();sway.position.y=height;root.add(sway);
- makeStem(sway,height,rand(-.16,.16));
- const bloom=new THREE.Group();sway.add(bloom);
- const aura=new THREE.Sprite(glowSprite('rgba(255,20,55,1)',.3));aura.position.set(0,0,-.25);aura.scale.set(2.15,2.15,1);bloom.add(aura);
- // Katman katman açılan, karşıya bakan kırmızı gül yaprakları.
- const petals=[];
- const layers=[{count:7,base:.02,len:.48,width:.55,z:.08},{count:9,base:.22,len:.48,width:.48,z:.04},{count:11,base:.43,len:.39,width:.43,z:0}];
- layers.forEach((layer,li)=>{
-  for(let n=0;n<layer.count;n++){
-   const petal=new THREE.Group();petal.rotation.z=(n/layer.count)*Math.PI*2+li*.23;petal.position.z=layer.z;bloom.add(petal);
-   const pos=[],cols=[],rim=[],rimc=[];
-   for(let i=0;i<38;i++){
-    const u=.025+.95*i/37;
-    for(let j=0;j<19;j++){
-     const v=-1+2*j/18;
-     const w=layer.width*Math.pow(Math.sin(Math.PI*u),.7);
-     const a=v*w;
-     const r=layer.base+u*layer.len;
-     const xx=r*Math.cos(a), yy=r*Math.sin(a);
-     const zz=.16*Math.sin(Math.PI*u)+.075*(1-v*v)-.12*u;
-     pos.push(xx,yy,zz);
-     let c=colorMix(0x650016,0xff092f,.22+.68*u);
-     c.lerp(new THREE.Color(0xffa0ad),Math.max(0,Math.abs(v)-.72)*.28+.05*Math.sin(u*8+li));
-     cols.push(c.r,c.g,c.b);
-    }
-    for(const side of [-1,1]){
-     const a=side*w,r=layer.base+u*layer.len;
-     rim.push(r*Math.cos(a),r*Math.sin(a),.16*Math.sin(Math.PI*u)+.09-.12*u);
-     const c=colorMix(0xff263f,0xffd4dc,.35+.5*u);rimc.push(c.r,c.g,c.b);
-    }
-   }
-   pointCloud(petal,pos,cols,.025);
-   pointCloud(petal,rim,rimc,.03);
-   petals.push(petal);
-  }
- });
- const centerPos=[],centerCol=[];
- for(let i=0;i<180;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*.12;centerPos.push(Math.cos(a)*r,Math.sin(a)*r,.25+rand(-.02,.04));const c=colorMix(0xff263f,0xffb2bd,Math.random());centerCol.push(c.r,c.g,c.b);}
- pointCloud(bloom,centerPos,centerCol,.035);
- return {root,seed,seedGlow,sway,bloom,petals,phase,scale};
-}
-const lilies=[
- makeLily(-2.15,-.15,-.3,.78,0),
- makeLily(0,.65,0,1.05,1.8),
- makeLily(2.05,-.12,-.5,.8,3.1),
- makeLily(-1.15,-1.05,.4,.55,4.2),
- makeLily(1.15,-1.05,.35,.58,5.1)
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030008}body{font-family:Georgia,serif}.stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 42%,#24102d 0,#0b0614 52%,#020106 100%)}canvas{display:block;width:100%;height:100%}.message{position:absolute;left:0;right:0;bottom:max(25px,env(safe-area-inset-bottom));text-align:center;color:#ffe3fa;font-size:clamp(20px,4vw,29px);letter-spacing:.08em;text-shadow:0 0 10px #ff64df,0 0 28px #c62bff;pointer-events:none;animation:pulse 3s infinite}.hint{position:absolute;top:17px;width:100%;text-align:center;color:#dcb3ee;font:11px system-ui;letter-spacing:.22em;opacity:.8;pointer-events:none}@keyframes pulse{50%{opacity:.65;filter:brightness(1.4)}}
+</style></head><body><div class="stage"><div class="hint">A LITTLE UNIVERSE, JUST FOR YOU</div><canvas id="garden"></canvas><div class="message">Senin için… ✨</div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('garden'),ctx=canvas.getContext('2d');
+let W=0,H=0,D=1,start=performance.now(),stars=[];
+function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0);stars=Array.from({length:150},()=>({x:Math.random()*W,y:Math.random()*H,z:Math.random()*1.8+.2,p:Math.random()*6.28}));}
+addEventListener('resize',resize);resize();
+const flowers=[
+ {x:.19,y:.76,s:.72,type:'lily',delay:0,c:'#ff55df'},
+ {x:.36,y:.66,s:.88,type:'lily',delay:.8,c:'#e65aff'},
+ {x:.50,y:.59,s:1.02,type:'lily',delay:1.6,c:'#ff55df'},
+ {x:.64,y:.66,s:.88,type:'lily',delay:2.4,c:'#d95aff'},
+ {x:.81,y:.76,s:.72,type:'lily',delay:3.2,c:'#ff55df'},
+ {x:.09,y:.78,s:.65,type:'rose',delay:6.2,c:'#ff1238'},
+ {x:.91,y:.78,s:.65,type:'rose',delay:7.1,c:'#ff1238'}
 ];
-const roses=[
- makeRose(-3.05,-.28,.05,.72,1.0),
- makeRose(3.05,-.28,.05,.72,3.8)
-];
-
-// Floating cosmic dust, all rendered as tiny luminous points.
-const dustPos=[],dustCol=[];
-for(let i=0;i<1600;i++){
- const x=rand(-6,6),y=rand(-4.5,5),z=rand(-5,3);
- dustPos.push(x,y,z);
- const c=colorMix(0x773caa,0xffd9ff,Math.random());dustCol.push(c.r,c.g,c.b);
+function glow(x,y,r,color,a=1){ctx.save();ctx.globalAlpha=a;ctx.shadowBlur=r*2;ctx.shadowColor=color;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore();}
+function line(x1,y1,x2,y2,color,w){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap='round';ctx.shadowBlur=13;ctx.shadowColor=color;ctx.beginPath();ctx.moveTo(x1,y1);ctx.quadraticCurveTo((x1+x2)/2-8,y1-(y1-y2)*.45,x2,y2);ctx.stroke();ctx.restore();}
+function petal(cx,cy,angle,len,width,color,open,rose=false){
+ ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);ctx.scale(open,open);
+ const grad=ctx.createLinearGradient(0,0,len,0);grad.addColorStop(0,'#5a123f');grad.addColorStop(.42,color);grad.addColorStop(.82,'#ffb9ef');grad.addColorStop(1,'#fff0ff');
+ ctx.fillStyle=grad;ctx.strokeStyle=rose?'#ff8799':'#ffb5f4';ctx.lineWidth=1.1;ctx.shadowBlur=17;ctx.shadowColor=color;
+ ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(len*.28,-width,len*.78,-width*.72,len,0);ctx.bezierCurveTo(len*.78,width*.72,len*.28,width,0,0);ctx.fill();ctx.stroke();
+ ctx.strokeStyle='rgba(255,255,255,.62)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(3,0);ctx.quadraticCurveTo(len*.55,0,len*.94,0);ctx.stroke();ctx.restore();
 }
-const dust=pointCloud(scene,dustPos,dustCol,.022);
-const dustBase=dust.geometry.attributes.position.array.slice();
-
-const clock=new THREE.Clock();
-function animate(){
- requestAnimationFrame(animate);
- const t=clock.getElapsedTime();performanceTime=t;
- lilies.forEach((f,i)=>{
-  // Her zambak farklı zamanda filizlenir; büyüme yumuşakça hızlanıp yavaşlar.
-  // Tohum önce görünür; gövde dikey olarak topraktan yükselir, çiçek en son açılır.
-  const delay=f.phase*1.25;
-  const raw=THREE.MathUtils.clamp((t-delay)/8.0,0,1);
-  const growth=raw*raw*(3-2*raw);
-  f.root.scale.set(f.scale,f.scale*Math.max(.001,growth),f.scale);
-  f.seed.scale.setScalar(Math.max(.001,1-growth));
-  f.seedGlow.material.opacity=1-growth;
-  f.sway.rotation.z=Math.sin(t*.72+f.phase)*.035*growth;
-  f.sway.rotation.x=Math.sin(t*.53+f.phase)*.018*growth;
-  const bloomProgress=THREE.MathUtils.clamp((growth-.58)/.42,0,1);
-  f.bloom.scale.setScalar(Math.max(.001,bloomProgress));
-  const open=.015+.985*bloomProgress*(.97+.03*Math.sin(t*.8+f.phase));
-  f.petals.forEach((p,j)=>{p.scale.y=open;p.rotation.x=.045*Math.sin(t*.7+j+f.phase)*growth;});
-  f.bloom.rotation.y=Math.sin(t*.34+f.phase)*.09*growth;
- });
- roses.forEach(f=>{
-  const delay=6.2+f.phase*.7;
-  const raw=THREE.MathUtils.clamp((t-delay)/8.0,0,1);
-  const growth=raw*raw*(3-2*raw);
-  f.root.scale.set(f.scale,f.scale*Math.max(.001,growth),f.scale);
-  f.seed.scale.setScalar(Math.max(.001,1-growth));
-  f.seedGlow.material.opacity=1-growth;
-  f.sway.rotation.z=Math.sin(t*.72+f.phase)*.035*growth;
-  f.sway.rotation.x=Math.sin(t*.53+f.phase)*.018*growth;
-  const bloomProgress=THREE.MathUtils.clamp((growth-.58)/.42,0,1);
-  f.bloom.scale.setScalar(Math.max(.001,bloomProgress));
-  const open=.02+.98*bloomProgress*(.97+.03*Math.sin(t*.8+f.phase));
-  f.petals.forEach((p,j)=>{p.scale.set(1,open,1);p.rotation.z+=Math.sin(t*.25+j)*.00008*growth;});
-  f.bloom.rotation.y=Math.sin(t*.34+f.phase)*.07*growth;
- });
- pinkLight.intensity=24+7*Math.sin(t*1.7);
- dust.material.opacity=.62+.25*(.5+.5*Math.sin(t*1.1));
- greenLight.intensity=10+3*Math.sin(t*1.2+1);
- const a=dust.geometry.attributes.position.array;
- for(let i=0;i<a.length;i+=3){a[i+1]=dustBase[i+1]+Math.sin(t*.28+dustBase[i]*1.7)*.035;}
- dust.geometry.attributes.position.needsUpdate=true;
- camera.position.x=Math.sin(t*.12)*.18;
- camera.lookAt(0,-.15,0);
- renderer.render(scene,camera);
+function drawFlower(f,t){
+ const x=f.x*W,base=f.y*H,scale=f.s*Math.min(W/700,1.2),elapsed=Math.max(0,t-f.delay),grow=Math.min(1,elapsed/5.5),ease=grow*grow*(3-2*grow);
+ const stemH=(f.type==='rose'?155:190)*scale*ease,headY=base-stemH;
+ // Seed and soil sparkle
+ if(grow<.98){glow(x,base,7+3*Math.sin(t*3),f.c,1-grow*.35);ctx.fillStyle='#ffc4ee';ctx.beginPath();ctx.ellipse(x,base,4,7,0,0,Math.PI*2);ctx.fill();}
+ if(grow>0){
+ line(x,base,x+Math.sin(t*.8+f.delay)*5*ease,headY,f.type==='rose'?'#27d879':'#32f59a',3*scale);
+ // leaves
+ for(const side of [-1,1]){const ly=base-stemH*.42;ctx.save();ctx.translate(x,ly);ctx.rotate(side*.65);ctx.fillStyle='#0d9c61';ctx.shadowBlur=12;ctx.shadowColor='#27ff9b';ctx.beginPath();ctx.ellipse(side*19,0,24*scale,7*scale,side*.25,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#72ffb5';ctx.lineWidth=1;ctx.stroke();ctx.restore();}
+ }
+ if(grow>.48){
+ const bloom=Math.min(1,(grow-.48)/.52),open=Math.max(.015,bloom),s=scale;
+ glow(x,headY,35*s,f.c,.28*bloom);
+ if(f.type==='lily'){
+  for(let i=0;i<6;i++)petal(x,headY,(i/6)*Math.PI*2,58*s,19*s,f.c,open,false);
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.strokeStyle='#ffd66b';ctx.lineWidth=2*s;ctx.shadowBlur=12;ctx.shadowColor='#ffbf4d';ctx.beginPath();ctx.moveTo(x,headY);ctx.lineTo(x+Math.cos(a)*25*s,headY+Math.sin(a)*25*s);ctx.stroke();glow(x+Math.cos(a)*26*s,headY+Math.sin(a)*26*s,3*s,'#fff2a1');}
+ }else{
+  for(let ring=0;ring<3;ring++){const n=7+ring*2;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+ring*.24;ctx.save();ctx.translate(x,headY);ctx.rotate(a);petal(0,0,0,(34+ring*5)*s,(17-ring*2)*s,ring===0?'#ff3856':'#e90032',open,true);ctx.restore();}}
+  glow(x,headY,7*s,'#ffb3bd');
+ }
+ }
 }
-animate();
-addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-});
-</script>
-</body>
-</html>
+function frame(now){const t=(now-start)/1000;ctx.clearRect(0,0,W,H);
+ // star field
+ for(const s of stars){const a=.25+.55*(.5+.5*Math.sin(t*1.4+s.p));glow(s.x,s.y,s.z*1.7,'#d9aaff',a);}
+ // soft ground line
+ ctx.save();ctx.strokeStyle='rgba(164,75,190,.28)';ctx.shadowBlur=20;ctx.shadowColor='#a52bce';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,H*.82);ctx.quadraticCurveTo(W*.5,H*.79,W,H*.82);ctx.stroke();ctx.restore();
+ flowers.forEach(f=>drawFlower(f,t));
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script></body></html>
