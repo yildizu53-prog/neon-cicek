@@ -166,7 +166,7 @@ function makeLily(x,y,z,scale,phase){
  pointCloud(seed,soilPos,soilCol,.025);
  const sway=new THREE.Group();sway.position.y=3.1;root.add(sway);
  makeStem(sway,3.1,rand(-.18,.18));
- const bloom=new THREE.Group();bloom.position.set(0,0,0);bloom.rotation.x=Math.PI/2;sway.add(bloom);
+ const bloom=new THREE.Group();bloom.position.set(0,0,0);sway.add(bloom); // Çiçek yüzeyi kameraya, yani öne bakar.
  const aura=new THREE.Sprite(glowSprite('rgba(255,75,220,1)',.23));
  aura.position.set(0,.12,-.28);aura.scale.set(2.5,2.5,1);bloom.add(aura);
  const petals=[];
